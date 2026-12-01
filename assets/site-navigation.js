@@ -14,15 +14,17 @@
   const showCatalog = searchDialog.querySelector('button[type="submit"]');
   let hoverTimer;
   let records;
+  links.inert = true;
+  links.hidden = false;
 
   function setCatalogMenu(open) {
     clearTimeout(hoverTimer);
     toggle.setAttribute('aria-expanded', String(open));
-    links.hidden = !open;
+    links.inert = !open;
   }
 
   toggle.addEventListener('click', () => {
-    setCatalogMenu(links.hidden);
+    setCatalogMenu(links.inert);
   });
   catalogMenu.addEventListener('pointerenter', event => {
     if (!pointerMenu.matches || event.pointerType !== 'mouse') return;
@@ -42,8 +44,8 @@
     if (!catalogMenu.contains(event.target)) setCatalogMenu(false);
   });
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || searchDialog.open) return;
-    if (!links.hidden) {
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if (!links.inert) {
       const restoreFocus = catalogMenu.contains(document.activeElement);
       setCatalogMenu(false);
       if (restoreFocus) toggle.focus();
@@ -130,6 +132,11 @@
     }
   });
   closeSearch.addEventListener('click', () => searchDialog.close());
+  searchDialog.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    searchDialog.close();
+  });
   searchDialog.addEventListener('click', event => {
     if (event.target !== searchDialog) return;
     const { left, top, right, bottom } = searchDialog.getBoundingClientRect();

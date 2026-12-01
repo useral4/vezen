@@ -1,8 +1,26 @@
 const dialog=document.getElementById('inquiry');
 const title=document.getElementById('request-title');
 const note=dialog.querySelector('.requestContext');
+const inquiryForm=dialog.querySelector('form');
 const field=dialog.querySelector('textarea');
+const inquiryName=inquiryForm.querySelector('input[autocomplete="name"]');
+const sendInquiry=inquiryForm.querySelector('.send');
 let selected='';
+
+function updateInquiryButton() {
+  const valid = inquiryForm.matches(':valid') && inquiryName.value.trim() &&
+    (!field.required || field.value.trim());
+  sendInquiry.disabled = !valid;
+}
+
+inquiryForm.addEventListener('input', updateInquiryButton);
+inquiryForm.addEventListener('change', updateInquiryButton);
+inquiryForm.addEventListener('submit', event => {
+  updateInquiryButton();
+  if (sendInquiry.disabled) event.preventDefault();
+});
+updateInquiryButton();
+
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-inquire]');
  if(!b)return;
@@ -11,7 +29,13 @@ document.addEventListener('click',e=>{
  selected=topic;
  title.textContent=topic?'Запросить предложение':'Обсудим вашу задачу';
  note.hidden=!topic;note.textContent=topic?'Тема запроса · '+topic:'';
+ if (selected && field.value === selected) field.value = '';
+ field.required = !selected;
+ field.placeholder = selected ? 'Объём партии, город поставки или ваш вопрос' : 'Например, ацетат хрома, 200 кг';
+ field.parentElement.firstChild.nodeValue = selected ? 'Что важно учесть? (необязательно)' : 'Что нужно подобрать?';
  dialog.showModal();title.focus();
+ updateInquiryButton();
+ requestAnimationFrame(updateInquiryButton);
 });
 dialog.querySelector('.close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()};
@@ -57,8 +81,7 @@ if (!reduced && 'IntersectionObserver' in window) {
   });
 }
 const mass=document.getElementById('mass');if(mass){mass.oninput=()=>{const value=mass.valueAsNumber;const valid=Number.isInteger(value)&&value>0&&value<=10000000;document.querySelectorAll('[data-pack]').forEach(b=>b.textContent=valid?Math.ceil(value/Number(b.dataset.pack)).toLocaleString('ru'):'—');document.getElementById('packnote').textContent=valid?'Расчёт округлён до целой упаковки вверх. Фактическую массу отгрузки согласует отдел продаж.':'Введите целое число от 1 до 10 000 000 кг.'}}
-dialog.querySelector('form').addEventListener('formdata',event=>{if(selected){event.formData.set(field.name,selected+(field.value.trim()?'\n'+field.value.trim():''))}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-inquire]');if(!b)return;if(selected){if(field.value===selected)field.value='';field.required=false;field.placeholder='Объём партии, город поставки или ваш вопрос';field.parentElement.firstChild.nodeValue='Что важно учесть? (необязательно)'}else{field.required=true;field.placeholder='Например, ацетат хрома, 200 кг';field.parentElement.firstChild.nodeValue='Что нужно подобрать?'}});
+inquiryForm.addEventListener('formdata',event=>{if(selected){event.formData.set(field.name,selected+(field.value.trim()?'\n'+field.value.trim():''))}});
 
 const catalog = window.vezenCatalog;
 const catalogPage = document.querySelector('[data-catalog-page]');
@@ -96,10 +119,10 @@ if (catalog && catalogPage) {
   const field = document.getElementById('search');
   const catalogTop = catalogPage.querySelector('.catalog-top');
   const region = catalogPage.querySelector('.catalog-results');
-  const banner = region.querySelector('[data-catalog-banner]');
   const list = region.querySelector('[data-product-results]');
   const status = document.getElementById('results');
   const heading = catalogPage.querySelector('h1');
+  const description = catalogPage.querySelector('.catalog-description');
   const crumb = catalogPage.querySelector('[data-crumb-tail]');
   const categoryNav = catalogPage.querySelector('.catalog-nav');
   const categoryLinks = [...categoryNav.querySelectorAll('a')];
@@ -126,7 +149,6 @@ if (catalog && catalogPage) {
     if (searchWholeCatalog !== searchingAll) {
       list.innerHTML = catalog.state[searchWholeCatalog ? 'all' : current].rows;
       searchingAll = searchWholeCatalog;
-      banner.hidden = searchWholeCatalog;
     }
     let visible = 0;
     list.querySelectorAll('.product-row').forEach(item => {
@@ -151,9 +173,9 @@ if (catalog && catalogPage) {
     const changed = key !== current;
     if (changed) {
       current = key;
-      banner.innerHTML = entry.banner;
       list.innerHTML = entry.rows;
       heading.textContent = entry.heading;
+      description.textContent = entry.description;
       categorySelect.value = key;
       crumb.hidden = key === 'all';
       crumb.querySelector('[data-crumb-label]').textContent = entry.heading;
@@ -163,7 +185,6 @@ if (catalog && catalogPage) {
         else link.removeAttribute('aria-current');
       });
       searchingAll = false;
-      banner.hidden = false;
     }
     field.value = query;
     searchProducts();
@@ -225,6 +246,46 @@ if (catalog && catalogPage) {
   }
   window.addEventListener('popstate', restoreCatalogFromAddress);
   restoreCatalogFromAddress();
+}
+
+const productPage = document.querySelector('.product-page');
+if (catalog && productPage) {
+  const categoryLink = productPage.querySelector('.crumb a:last-of-type');
+  const category = Object.values(catalog.state).find(entry => entry.href === categoryLink?.getAttribute('href'));
+  if (category) {
+    const template = document.createElement('template');
+    template.innerHTML = category.rows;
+    const currentProduct = location.pathname.split('/').pop();
+    const products = [...template.content.querySelectorAll('.product-row > a')]
+      .filter(link => link.getAttribute('href') !== currentProduct);
+    const section = document.createElement('section');
+    section.className = 'related-products';
+    section.setAttribute('aria-labelledby', 'related-products-title');
+    const heading = document.createElement('h2');
+    heading.id = 'related-products-title';
+    heading.textContent = 'Продукция в категории';
+    const allProducts = document.createElement('a');
+    allProducts.className = 'button button-outline';
+    allProducts.href = category.href;
+    allProducts.textContent = 'Вся категория';
+    const list = document.createElement('ul');
+    for (const product of products) {
+      const link = document.createElement('a');
+      link.href = product.getAttribute('href');
+      link.textContent = product.querySelector('a > div:nth-child(2) > strong').textContent;
+      const item = document.createElement('li');
+      item.append(link);
+      list.append(item);
+    }
+    if (products.length) {
+      section.append(heading, list, allProducts);
+    } else {
+      const message = document.createElement('p');
+      message.textContent = 'В этой категории пока одна позиция.';
+      section.append(heading, message, allProducts);
+    }
+    productPage.append(section);
+  }
 }
 
 const backgroundClip = document.querySelector('.brand-hero video');
