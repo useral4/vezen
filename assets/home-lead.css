@@ -16,6 +16,10 @@ body.vezen-home > header.has-scrolled {
   padding-inline: calc(2 * var(--lead-edge));
   border-radius: 0;
 }
+body.vezen-home > header > .btn {
+  flex: 0 0 var(--main-action-width);
+  min-height: 48px;
+}
 body.vezen-home > header:not(.has-scrolled) {
   color: #fff;
   background: transparent;
@@ -103,7 +107,7 @@ body.vezen-home > header:not(.has-scrolled) {
 .vezen-home .lead-frame .actions .btn {
   color: #fff;
   border-color: #f5f6f8a6;
-  padding: 11px 18px;
+  padding: 11px 13px;
 }
 .vezen-home .lead-frame .actions .btn:is(:hover,:focus-visible) { color: var(--brand-deep); }
 .vezen-home .lead-frame .actions :is(.button,.btn):focus-visible { outline-color: #f5ffe9; }
@@ -151,9 +155,6 @@ body.vezen-home > header:not(.has-scrolled) {
 }
 @media (min-width: 1250px) {
   body.vezen-home > header { gap: clamp(12px, 1.4vw, 22px); }
-}
-@media (min-width: 1050px) {
-  body.vezen-home > header > .btn { min-height: 48px; }
 }
 @media (max-width: 940px) {
   body.vezen-home { --lead-header: 66px; }
@@ -243,10 +244,13 @@ body.vezen-home > header:not(.has-scrolled) {
 .home-journal .home-article-copy .button::before, .home-journal .journal-masthead .button::before {
   background: var(--brand-strong);
 }
+@media (min-width: 521px) and (max-width: 1049px) {
+  body.vezen-home { --main-action-width: 192px; }
+  .vezen-home .lead-frame .actions .btn { padding-inline: 8px; font-size: 15px; }
+}
 @media (max-width: 520px) {
   body.vezen-home { --main-action-width: clamp(110px, 35vw, 150px); }
   body.vezen-home > header > .btn {
-    flex: 0 0 var(--main-action-width);
     height: 48px;
     padding-inline: 5px;
   }
