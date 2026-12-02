@@ -293,32 +293,33 @@ if (catalog && productPage) {
     heading.id = 'related-products-title';
     heading.textContent = 'Продукция в категории';
     const allProducts = document.createElement('a');
-    allProducts.className = 'button button-outline';
+    allProducts.className = 'related-category-link';
     allProducts.href = category.href;
     allProducts.textContent = 'Вся категория';
+    const header = document.createElement('div');
+    header.className = 'related-products-heading';
+    header.append(heading, allProducts);
+    section.append(header);
     const list = document.createElement('ul');
     for (const product of products) {
       const link = document.createElement('a');
       link.href = product.getAttribute('href');
       const name = document.createElement('span');
       name.textContent = product.querySelector('a > div:nth-child(2) > strong').textContent;
-      const image = product.querySelector('.tileimage img');
       const arrow = document.createElement('span');
       arrow.className = 'related-arrow';
       arrow.setAttribute('aria-hidden', 'true');
-      link.append(name);
-      if (image) link.append(image);
-      link.append(arrow);
+      link.append(name, arrow);
       const item = document.createElement('li');
       item.append(link);
       list.append(item);
     }
     if (products.length) {
-      section.append(heading, list, allProducts);
+      section.append(list);
     } else {
       const message = document.createElement('p');
       message.textContent = 'В этой категории пока одна позиция.';
-      section.append(heading, message, allProducts);
+      section.append(message);
     }
     productPage.append(section);
   }

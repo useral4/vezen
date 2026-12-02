@@ -3,16 +3,47 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const entries = new Map();
   const visibleThreshold = .55;
+  const revealDuration = 150;
   let desktopActive = null;
   let autoplayBlocked = false;
 
   function stop(entry) {
-    clearTimeout(entry?.hoverTimer);
-    if (!entry?.playback) return;
+    if (!entry) return;
+    clearTimeout(entry.hoverTimer);
+    clearTimeout(entry.revealTimer);
+    entry.hoverTimer = undefined;
+    entry.revealTimer = undefined;
     entry.playback = null;
     if (desktopActive === entry) desktopActive = null;
     entry.video.pause();
-    delete entry.card.dataset.motion;
+  }
+
+  function startPlayback(entry) {
+    const playback = entry.playback;
+    if (!playback || !entry.video.paused) return;
+    entry.video.play().catch(error => {
+      if (entry.playback !== playback) return;
+      if (playback.automatic) {
+        if (error.name === 'NotAllowedError') autoplayBlocked = true;
+        else entry.failed = true;
+      }
+      stop(entry);
+    });
+  }
+
+  function startWhenFirstFrameIsReady(entry) {
+    if (!entry.playback || entry.playback.automatic || entry.video.readyState < 2) return;
+    if (entry.card.dataset.motion === 'ready') {
+      if (!entry.revealTimer) startPlayback(entry);
+      return;
+    }
+
+    entry.card.dataset.motion = 'ready';
+    // Reveal the decoded frame at time zero before advancing the video.
+    entry.revealTimer = setTimeout(() => {
+      entry.revealTimer = undefined;
+      startPlayback(entry);
+    }, revealDuration);
   }
 
   function playVisible() {
@@ -28,37 +59,18 @@
       stop(desktopActive);
       desktopActive = entry;
     }
-    const playback = { automatic };
-    entry.playback = playback;
-
+    entry.playback = { automatic };
     const { card, video } = entry;
-    const compact = video.dataset.video;
-    const hd = video.dataset.videoHd;
-    const mobile = video.dataset.videoMobile;
-    const needsHd = card.clientWidth * devicePixelRatio > 768;
-    const useHd = !automatic && needsHd && !navigator.connection?.saveData && !entry.hdFailed;
-    card.dataset.motion = 'loading';
+    const source = automatic ? video.dataset.videoMobile : video.dataset.video;
     video.muted = true;
     video.loop = !automatic;
-
-    function loadAndPlay(url) {
-      if (video.getAttribute('src') !== url) video.src = url;
-      video.play().catch(error => {
-        if (entry.playback !== playback) return;
-        if (url === hd && (error.name === 'NotSupportedError' || video.error)) {
-          entry.hdFailed = true;
-          loadAndPlay(compact);
-          return;
-        }
-        if (automatic) {
-          if (error.name === 'NotAllowedError') autoplayBlocked = true;
-          else entry.failed = true;
-        }
-        stop(entry);
-      });
+    if (video.getAttribute('src') !== source) {
+      delete card.dataset.motion;
+      video.preload = 'auto';
+      video.src = source;
     }
-    const desktopSource = useHd ? hd : compact;
-    loadAndPlay(automatic ? mobile : desktopSource);
+    if (automatic) startPlayback(entry);
+    else startWhenFirstFrameIsReady(entry);
   }
 
   function refreshMode() {
@@ -71,7 +83,7 @@
       for (const change of changes) {
         const entry = entries.get(change.target);
         entry.visible = change.isIntersecting && change.intersectionRatio >= visibleThreshold;
-        if (!change.isIntersecting) stop(entry);
+        if (!change.isIntersecting && (!finePointer.matches || !entry.card.matches(':hover'))) stop(entry);
       }
       playVisible();
     }, { threshold: [0, visibleThreshold], rootMargin: '-64px 0px 0px' })
@@ -83,16 +95,24 @@
     const entry = { card, video, visible: false, finished: false };
     entries.set(card, entry);
 
-    card.addEventListener('pointerenter', event => {
-      if (!finePointer.matches || event.pointerType !== 'mouse') return;
-      clearTimeout(entry.hoverTimer);
+    function onPointerInterest(event) {
+      if (!finePointer.matches || event.pointerType !== 'mouse' || entry.playback || entry.hoverTimer) return;
+      if (card.dataset.motion === 'ready') {
+        play(entry);
+        return;
+      }
       entry.hoverTimer = setTimeout(() => {
+        entry.hoverTimer = undefined;
         if (card.matches(':hover')) play(entry);
-      }, 105);
-    });
+      }, 75);
+    }
+
+    card.addEventListener('pointerenter', onPointerInterest);
+    card.addEventListener('pointermove', onPointerInterest);
     card.addEventListener('pointerleave', event => {
       if (event.pointerType !== 'mouse') return;
       clearTimeout(entry.hoverTimer);
+      entry.hoverTimer = undefined;
       if (desktopActive === entry && !link.matches(':focus-visible')) stop(entry);
     });
     link.addEventListener('focus', () => {
@@ -102,16 +122,21 @@
       if (desktopActive === entry && !card.matches(':hover')) stop(entry);
     });
 
+    video.addEventListener('loadeddata', () => startWhenFirstFrameIsReady(entry));
+    video.addEventListener('canplay', () => startWhenFirstFrameIsReady(entry));
     video.addEventListener('playing', () => {
-      if (entry.playback) card.dataset.motion = 'playing';
+      if (entry.playback) card.dataset.motion = 'ready';
       else video.pause();
+    });
+    video.addEventListener('error', () => {
+      if (entry.playback?.automatic) entry.failed = true;
+      delete card.dataset.motion;
+      stop(entry);
     });
     video.addEventListener('ended', () => {
       if (!entry.playback?.automatic) return;
       entry.finished = true;
       stop(entry);
-      video.removeAttribute('src');
-      video.load();
     });
     observer?.observe(card);
   }

@@ -208,7 +208,7 @@ body.vezen-home > header:not(.has-scrolled) {
   align-content: center;
   gap: 6px;
   padding: clamp(12px, 2.5vw, 34px);
-  background: var(--brand-tint);
+  background: var(--sea-light);
   border-radius: 12px;
 }
 .vezen-home .home-facts b { font-size: clamp(23px, 3.5vw, 50px); }
@@ -230,18 +230,18 @@ body.vezen-home > header:not(.has-scrolled) {
   filter: brightness(0) saturate(100%) invert(38%) sepia(43%) saturate(779%) hue-rotate(43deg) brightness(94%) contrast(89%);
   opacity: 1;
 }
-.vezen-home .manufacturing { margin-top: clamp(16px, 2vw, 26px); }
+.vezen-home .manufacturing { margin-top: clamp(16px, 2vw, 26px); background: var(--sea-light); }
 .vezen-home .manufacturing-layout { background: #fff; }
 .manufacturing-steps .faq-item summary { font-size: var(--card-title); }
 .manufacturing-steps .faq-answer p { color: var(--muted); font-size: 16px; }
 .home-journal .home-article-copy .button {
   align-self: center;
-  background: #f1f3f5;
-  border-color: var(--line);
-  color: var(--ink);
+  background: var(--sea-light);
+  border-color: var(--sea-border);
+  color: var(--sea-ink);
 }
 .home-journal .home-article-copy .button::before {
-  background: var(--action-light);
+  background: #d9eeeb;
 }
 @media (min-width: 521px) and (max-width: 1049px) {
   body.vezen-home { --main-action-width: 192px; }

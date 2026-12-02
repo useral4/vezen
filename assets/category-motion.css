@@ -6,36 +6,36 @@
 .category-motion-card > .category-tile { flex: 1 1 100%; min-width: 0; }
 
 [data-category-motion="production"] {
-  --glass: url("category-motion/production.jpg");
-  --mobile-glass: url("category-motion/production-mobile.jpg");
+  --glass: url("category-motion/production.jpg?v=first-frame");
+  --mobile-glass: url("category-motion/production-mobile.jpg?v=first-frame");
 }
 [data-category-motion="solvents"] {
-  --glass: url("category-motion/solvents.jpg");
-  --mobile-glass: url("category-motion/solvents-mobile.jpg");
+  --glass: url("category-motion/solvents.jpg?v=first-frame");
+  --mobile-glass: url("category-motion/solvents-mobile.jpg?v=first-frame");
 }
 [data-category-motion="acids"] {
-  --glass: url("category-motion/acids.jpg");
-  --mobile-glass: url("category-motion/acids-mobile.jpg");
+  --glass: url("category-motion/acids.jpg?v=first-frame");
+  --mobile-glass: url("category-motion/acids-mobile.jpg?v=first-frame");
 }
 [data-category-motion="amines"] {
-  --glass: url("category-motion/amines.jpg");
-  --mobile-glass: url("category-motion/amines-mobile.jpg");
+  --glass: url("category-motion/amines.jpg?v=first-frame");
+  --mobile-glass: url("category-motion/amines-mobile.jpg?v=first-frame");
 }
 [data-category-motion="pvc"] {
-  --glass: url("category-motion/pvc.jpg");
-  --mobile-glass: url("category-motion/pvc-mobile.jpg");
+  --glass: url("category-motion/pvc.jpg?v=first-frame");
+  --mobile-glass: url("category-motion/pvc-mobile.jpg?v=first-frame");
 }
 [data-category-motion="forest"] {
-  --glass: url("category-motion/forest.jpg");
-  --mobile-glass: url("category-motion/forest-mobile.jpg");
+  --glass: url("category-motion/forest.jpg?v=first-frame");
+  --mobile-glass: url("category-motion/forest-mobile.jpg?v=first-frame");
 }
 [data-category-motion="peroxides"] {
-  --glass: url("category-motion/peroxides.jpg");
-  --mobile-glass: url("category-motion/peroxides-mobile.jpg");
+  --glass: url("category-motion/peroxides.jpg?v=first-frame");
+  --mobile-glass: url("category-motion/peroxides-mobile.jpg?v=first-frame");
 }
 [data-category-motion="packaging"] {
-  --glass: url("category-motion/packaging.jpg");
-  --mobile-glass: url("category-motion/packaging-mobile.jpg");
+  --glass: url("category-motion/packaging.jpg?v=first-frame");
+  --mobile-glass: url("category-motion/packaging-mobile.jpg?v=first-frame");
 }
 
 .category-motion-card .category-tile::before { background-position: center; }
@@ -60,24 +60,24 @@
     transition: opacity .24s var(--settle);
   }
   .category-motion-card .category-tile:is(:hover,:focus-visible)::before,
-  .category-motion-card[data-motion] .category-tile::before { opacity: 1; }
-  .category-motion-card[data-motion] .category-tile::after { opacity: 1; }
-  .category-motion-card .category-clip { transition: opacity .24s var(--settle); }
-  .category-motion-card[data-motion="playing"] .category-clip { opacity: 1; }
+  .category-motion-card[data-motion="ready"] .category-tile::before { opacity: 1; }
+  .category-motion-card .category-tile:is(:hover,:focus-visible)::after,
+  .category-motion-card[data-motion="ready"] .category-tile::after { opacity: 1; }
+  .category-motion-card .category-clip { transition: opacity .15s ease-out; }
+  .category-motion-card[data-motion="ready"] .category-clip { opacity: 1; }
 }
 @media not all and (hover: hover) and (pointer: fine) {
-  .category-motion-card { --mobile-clip-opacity: .64; }
   .category-motion-card .category-tile::before,
   .category-motion-card .category-tile:is(:hover,:focus-visible)::before {
     background-image: var(--mobile-glass);
-    opacity: var(--mobile-clip-opacity);
+    opacity: 1;
     transform: none;
     transition: none;
   }
   .category-motion-card .category-tile::after,
-  .category-motion-card .category-tile:is(:hover,:focus-visible)::after { opacity: .78; }
-  .category-motion-card[data-motion="playing"] .category-clip { opacity: var(--mobile-clip-opacity); }
-  .category-motion-card[data-motion="playing"] .category-tile::before { opacity: 0; }
+  .category-motion-card .category-tile:is(:hover,:focus-visible)::after { opacity: 1; }
+  .category-motion-card .category-clip { transition: opacity .15s ease-out; }
+  .category-motion-card[data-motion="ready"] .category-clip { opacity: 1; }
   .category-motion-card .category-tile-copy {
     max-width: min(100%, 33ch);
     hyphens: auto;
