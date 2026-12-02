@@ -117,7 +117,6 @@ function animateChange(region, update) {
 
 if (catalog && catalogPage) {
   const field = document.getElementById('search');
-  const catalogTop = catalogPage.querySelector('.catalog-top');
   const region = catalogPage.querySelector('.catalog-results');
   const list = region.querySelector('[data-product-results]');
   const status = document.getElementById('results');
@@ -142,6 +141,7 @@ if (catalog && catalogPage) {
   });
   let current = initial;
   let searchingAll = false;
+  let releaseScrollSpace;
 
   function searchProducts() {
     const tokens = catalogSearchTokens(field.value);
@@ -162,15 +162,36 @@ if (catalog && catalogPage) {
     status.textContent = searchWholeCatalog ? visible ? 'Во всём каталоге найдено: '+visible : 'Совпадений нет. Попробуйте название, марку или CAS.' : '';
   }
 
-  function bringCatalogIntoView() {
-    const offset = catalogTop.getBoundingClientRect().top - (header?.offsetHeight ?? 0) - 16;
-    if (offset < 0) window.scrollTo({ top: window.scrollY + offset, behavior: 'instant' });
+  function resultsOffset() {
+    return region.getBoundingClientRect().top - (header?.offsetHeight ?? 0) - 16;
+  }
+
+  function reserveScrollSpace() {
+    // Keep the viewport from jumping if the new category contains fewer products.
+    region.style.minHeight = `${region.offsetHeight}px`;
+    const timer = setTimeout(clear, 950);
+    releaseScrollSpace = clear;
+    document.addEventListener('scrollend', clear, { once: true });
+
+    function clear() {
+      clearTimeout(timer);
+      document.removeEventListener('scrollend', clear);
+      region.style.minHeight = '';
+      releaseScrollSpace = undefined;
+    }
   }
 
   function showCategory(key, { query = '', revealStart = false } = {}) {
     const entry = catalog.state[key];
     if (!entry) return;
     const changed = key !== current;
+    const replacingResults = changed || searchingAll !== Boolean(catalogSearchTokens(query).length);
+    const shouldReveal = revealStart && replacingResults && resultsOffset() < -4;
+    if (shouldReveal && !reduced) {
+      if (!releaseScrollSpace) reserveScrollSpace();
+    } else {
+      releaseScrollSpace?.();
+    }
     if (changed) {
       current = key;
       list.innerHTML = entry.rows;
@@ -190,11 +211,17 @@ if (catalog && catalogPage) {
     searchProducts();
 
     if (!revealStart) return;
-    // The new list can be shorter than the outgoing list. Position the viewport after the swap.
-    bringCatalogIntoView();
+    if (shouldReveal) {
+      const offset = resultsOffset();
+      if (offset < -4) window.scrollTo({
+        top: window.scrollY + offset,
+        behavior: reduced ? 'instant' : 'smooth',
+      });
+      else releaseScrollSpace?.();
+    }
     if (changed && !reduced && region.animate) {
       region.getAnimations().forEach(animation => animation.cancel());
-      region.animate({ opacity: [.72, 1] }, { duration: 220, easing: 'ease-out' });
+      region.animate({ opacity: [.78, 1] }, { duration: 300, easing: 'ease-out' });
     }
   }
 
@@ -235,7 +262,8 @@ if (catalog && catalogPage) {
   });
 
   function restoreCatalogFromAddress(event) {
-    showCategory(categoryAtAddress(), { query: new URLSearchParams(location.search).get('q') || '' });
+    const query = new URLSearchParams(location.search).get('q') ?? (event ? '' : field.value);
+    showCategory(categoryAtAddress(), { query });
     const previousScroll = event?.state?.catalogScrollY;
     if (!Number.isFinite(previousScroll)) return;
     const address = location.href;
@@ -272,7 +300,15 @@ if (catalog && productPage) {
     for (const product of products) {
       const link = document.createElement('a');
       link.href = product.getAttribute('href');
-      link.textContent = product.querySelector('a > div:nth-child(2) > strong').textContent;
+      const name = document.createElement('span');
+      name.textContent = product.querySelector('a > div:nth-child(2) > strong').textContent;
+      const image = product.querySelector('.tileimage img');
+      const arrow = document.createElement('span');
+      arrow.className = 'related-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      link.append(name);
+      if (image) link.append(image);
+      link.append(arrow);
       const item = document.createElement('li');
       item.append(link);
       list.append(item);

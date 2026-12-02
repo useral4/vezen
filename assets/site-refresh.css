@@ -37,6 +37,9 @@
   --section-title: clamp(28px, 2.85vw, 42px);
   --card-title: clamp(18px, 1.65vw, 24px);
   --main-action-width: 216px;
+  --accent-action: #a9e565;
+  --accent-action-hover: #baf080;
+  --accent-action-ink: #1a2c15;
 }
 body { font-family: "IBM Plex Sans", Arial, sans-serif; }
 h1, h2, h3 { font-weight: 600; letter-spacing: -.025em; }
@@ -58,6 +61,16 @@ body > header.has-scrolled { box-shadow: 0 1px 0 var(--line); }
 .btn:is(:hover,:focus-visible), .button:is(:hover,:focus-visible) {
   color: #fff;
   background: var(--brand-deep);
+}
+main :is(.btn,.button):not(.button-outline),
+body > header > .btn,
+body > header > .btn:is(:hover,:focus-visible) {
+  color: var(--accent-action-ink);
+  background: var(--accent-action);
+}
+main :is(.btn,.button):not(.button-outline)::before,
+body > header > .btn::before {
+  background: var(--accent-action-hover);
 }
 :is(.btn,.button).button-outline,
 :is(.btn,.button).button-outline:is(:hover,:focus-visible) {
@@ -293,7 +306,7 @@ body > header.has-scrolled { box-shadow: 0 1px 0 var(--line); }
 }
 .nav-catalog-panel a::after { content: none; }
 .nav-catalog-panel a:is(:hover,:focus-visible,[aria-current]) { background: #eef0f3; }
-.nav-catalog-panel .catalog-all { margin-top: 4px; border-top: 1px solid var(--line); color: var(--brand-deep); }
+.nav-catalog-panel .catalog-all { color: var(--brand-deep); }
 
 dialog.header-search-dialog {
   width: min(580px, calc(100vw - 24px));
@@ -529,15 +542,19 @@ body > header.has-scrolled { box-shadow: 0 1px 0 var(--line), 0 7px 22px #24262d
   padding: clamp(23px, 4vw, 60px);
   gap: clamp(20px, 5vw, 78px);
   border-radius: var(--panel-radius);
-  background: var(--brand-tint);
-  color: var(--ink);
+  background-color: #102b1e;
+  background-image: linear-gradient(90deg, #0d291df2, #0d291da6 65%, #102d2173), url("brand-loop-landscape.jpg");
+  background-size: cover;
+  background-position: center;
+  color: #fff;
 }
 .contacts-title + .contact { margin-top: 0; }
 .contact h2 { margin-bottom: 11px; }
-.contact-description { max-width: 40ch; margin: 0 0 21px; }
+.contact p.contact-description { max-width: 40ch; margin: 0 0 21px; color: #f0f7ef; }
 .contact address { display: grid; gap: 5px; font-style: normal; }
 .contact address a { font-size: clamp(17px, 1.5vw, 22px); width: fit-content; }
-.contact address p { margin: 3px 0 0; color: var(--muted); }
+.contact address p { margin: 3px 0 0; color: #f0f7ef; }
+.contact address a:focus-visible { outline-color: #fff; }
 .contact .formbox { border-radius: 13px; border: 1px solid var(--line); }
 .contact .formbox h3 { font-size: var(--card-title); }
 dialog#inquiry { background: #fff; border-radius: var(--panel-radius); }
@@ -568,15 +585,28 @@ dialog#inquiry { background: #fff; border-radius: var(--panel-radius); }
 
 /* Catalog and product pages */
 .catalog-top {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: clamp(15px, 2.7vw, 34px);
   gap: 9px;
   margin-bottom: clamp(16px, 2vw, 25px);
-  background: var(--brand-tint);
+  background: #eef0f4;
   border-radius: var(--panel-radius);
 }
+.catalog-top::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #eef0f4 13%, #eef0f4d9 47%, #eef0f43b), url("brand-loop-landscape.jpg") 57% 48% / cover;
+  filter: grayscale(1);
+  opacity: .44;
+}
 .catalog-description { margin: 0 0 2px; max-width: 60ch; }
-.catalog-top .search { display: block; width: min(100%, 520px); }
+.catalog-top .search { display: block; width: min(100%, 960px); }
 .catalog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
+.catalog-shell { overflow-anchor: none; }
 .catalog-shell .catalog-nav {
   overflow: hidden;
   border: 1px solid var(--line);
@@ -612,42 +642,55 @@ dialog#inquiry { background: #fff; border-radius: var(--panel-radius); }
   margin-top: clamp(26px, 4vw, 52px);
   padding: clamp(16px, 3vw, 42px);
   border-radius: var(--panel-radius);
-  background: var(--surface);
+  background: #f1f3f6;
 }
 .related-products ul {
-  margin: 17px 0;
+  margin: 19px 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
-  gap: 10px;
+  gap: 14px;
   list-style: none;
 }
 .related-products li { display: flex; }
 .related-products li a {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  min-height: 98px;
-  padding: 15px;
+  min-height: 124px;
+  padding: clamp(14px, 1.7vw, 23px);
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--panel-radius);
   background: #fff;
   color: var(--ink);
   text-decoration: none;
   font-weight: 600;
 }
-.related-products li a::after {
+.related-products li a span:first-child { align-self: start; font-size: clamp(16px, 1.5vw, 21px); }
+.related-products img { width: 58px; height: 58px; object-fit: cover; border-radius: 9px; }
+.related-products .related-arrow {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #edf0f3;
+}
+.related-products .related-arrow::after {
   content: "";
-  width: 15px;
-  height: 15px;
-  flex: none;
-  align-self: end;
+  width: 16px;
+  height: 16px;
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8h10m-4-4 4 4-4 4' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
 }
-.related-products li a:hover { background: var(--brand-tint); }
+.related-products li a:hover { border-color: #9299a4; }
+.related-products li a:hover .related-arrow { background: var(--accent-action); }
 
 @media (max-width: 940px) {
   .nav-catalog-panel {
@@ -670,6 +713,7 @@ dialog#inquiry { background: #fff; border-radius: var(--panel-radius); }
   .about-owned > img { aspect-ratio: 16 / 9; }
   .footer-main { grid-template-columns: minmax(0,1fr); }
   .footer-main nav { justify-items: start; }
+  .contact { background-image: linear-gradient(#0d291de0, #0d291d99), url("brand-loop-portrait.jpg"); }
 }
 @media (max-width: 510px) {
   .about-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }

@@ -60,7 +60,7 @@ body.vezen-home > header:not(.has-scrolled) {
   align-self: end;
 }
 .vezen-home .lead-frame h1 {
-  font-size: clamp(49px, 5.95vw, 93px);
+  font-size: clamp(42px, 5.05vw, 76px);
   max-width: 18ch;
   line-height: .98;
   font-weight: 600;
@@ -89,7 +89,7 @@ body.vezen-home > header:not(.has-scrolled) {
   margin: 0;
   line-height: 1.44;
   color: #f4f9ef;
-  font-size: clamp(16px, 1.55vw, 23px);
+  font-size: clamp(15px, 1.35vw, 20px);
 }
 .vezen-home .lead-frame .actions { margin-top: 19px; gap: 9px; }
 .vezen-home .lead-frame .actions > :is(.button,.btn) {
@@ -106,7 +106,9 @@ body.vezen-home > header:not(.has-scrolled) {
 .vezen-home .lead-frame .actions .btn::before { background: var(--action-light); }
 .vezen-home .lead-frame .actions .btn {
   color: #fff;
-  border-color: #f5f6f8a6;
+  background: #eaf5e73b;
+  border-color: #f5f6f8b8;
+  backdrop-filter: blur(12px);
   padding: 11px 13px;
 }
 .vezen-home .lead-frame .actions .btn:is(:hover,:focus-visible) { color: var(--brand-deep); }
@@ -121,8 +123,7 @@ body.vezen-home > header:not(.has-scrolled) {
 }
 .lead-reading-head h2 { font-size: clamp(15px, 1.55vw, 22px); letter-spacing: -.023em; }
 .lead-reading-head > a {
-  align-self: start;
-  transform: translateY(-3px);
+  align-self: baseline;
   white-space: nowrap;
   font-weight: 650;
   font-size: 14px;
@@ -166,7 +167,7 @@ body.vezen-home > header:not(.has-scrolled) {
   body.vezen-home > header { border-radius: 13px 13px 0 0; }
   .vezen-home .brand-hero.lead-frame { border-radius: 13px; min-height: min(670px, calc(100svh - 16px)); }
   .vezen-home .lead-frame > .lead-content { padding-top: calc(var(--lead-header) + clamp(45px, 9.5vh, 92px)); padding-bottom: 20px; }
-  .vezen-home .lead-frame h1 { font-size: clamp(33px, 8.8vw, 57px); }
+  .vezen-home .lead-frame h1 { font-size: clamp(31px, 8.3vw, 53px); }
   .lead-bottom { grid-template-columns: minmax(0,1fr); gap: 19px; margin-top: 18px; padding-top: 14px; }
   .vezen-home .lead-frame .actions { margin-top: 13px; }
   .vezen-home .lead-frame .actions :is(.button,.btn) { padding: 9px 12px; }
@@ -212,7 +213,7 @@ body.vezen-home > header:not(.has-scrolled) {
 }
 .vezen-home .home-facts b { font-size: clamp(23px, 3.5vw, 50px); }
 .vezen-home .home-facts span { max-width: none; margin: 0; }
-.vezen-home .collection {
+.vezen-home :is(.collection,.manufacturing) {
   width: auto;
   margin-inline: var(--site-edge);
   padding: clamp(22px, 4vw, 56px) calc(var(--pad) - var(--site-edge));
@@ -220,8 +221,6 @@ body.vezen-home > header:not(.has-scrolled) {
   background: var(--surface);
 }
 .vezen-home .category-motion-card .category-tile { background: #fff; }
-.vezen-home .category-motion-card .category-tile::before,
-.vezen-home .category-clip { filter: grayscale(1); }
 .vezen-home .category-motion-card .category-tile::after {
   background: linear-gradient(100deg, #fffffff7 0%, #ffffffed 36%, #ffffffaa 67%, #ffffff28 100%);
 }
@@ -231,18 +230,18 @@ body.vezen-home > header:not(.has-scrolled) {
   filter: brightness(0) saturate(100%) invert(38%) sepia(43%) saturate(779%) hue-rotate(43deg) brightness(94%) contrast(89%);
   opacity: 1;
 }
-.vezen-home .manufacturing .section-heading { grid-template-columns: minmax(0,1fr); margin-bottom: clamp(16px, 2vw, 27px); }
-.vezen-home .manufacturing .section-heading :is(h2,p) { max-width: 55ch; }
-.vezen-home .manufacturing .section-heading p { margin: 9px 0 13px; font-size: clamp(16px, 1.25vw, 18px); }
+.vezen-home .manufacturing { margin-top: clamp(16px, 2vw, 26px); }
+.vezen-home .manufacturing-layout { background: #fff; }
 .manufacturing-steps .faq-item summary { font-size: var(--card-title); }
 .manufacturing-steps .faq-answer p { color: var(--muted); font-size: 16px; }
-.home-journal .home-article-copy .button, .home-journal .journal-masthead .button {
-  background: var(--brand-deep);
-  border-color: transparent;
-  color: #fff;
+.home-journal .home-article-copy .button {
+  align-self: center;
+  background: #f1f3f5;
+  border-color: var(--line);
+  color: var(--ink);
 }
-.home-journal .home-article-copy .button::before, .home-journal .journal-masthead .button::before {
-  background: var(--brand-strong);
+.home-journal .home-article-copy .button::before {
+  background: var(--action-light);
 }
 @media (min-width: 521px) and (max-width: 1049px) {
   body.vezen-home { --main-action-width: 192px; }
