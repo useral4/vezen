@@ -88,8 +88,6 @@ body > header > .btn::before {
 .check input[type="checkbox"] { accent-color: var(--brand-lime); }
 .vezen-home .home-facts { border-color: var(--line); }
 .home-faq .faq-item { background: #f5faf2; }
-.vezen-home .category-tile { background: #f6f7f8; border-color: var(--line); color: var(--ink); }
-.vezen-home .category-symbol { filter: none; opacity: .83; }
 .about-contact, .about-owned, .manufacturing-copy { background-color: var(--brand-tint); }
 .about-facts, .contact { background-color: var(--brand-deep); }
 .about-facts { color: #f2faed; }

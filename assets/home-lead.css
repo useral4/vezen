@@ -187,7 +187,6 @@ body.vezen-home > header:not(.has-scrolled) {
 
 .vezen-home .home-facts, .home-facts div + div { border: 0; }
 .vezen-home .home-facts span { color: var(--muted); }
-.vezen-home .category-visit { background: var(--brand-deep); }
 
 .manufacturing-layout { align-items: stretch; background: var(--brand-tint); }
 .manufacturing-image { align-content: center; background: #e7e9eb; }
@@ -220,17 +219,7 @@ body.vezen-home > header:not(.has-scrolled) {
   border-radius: var(--panel-radius);
   background: var(--surface);
 }
-.vezen-home .category-motion-card .category-tile { background: #fff; }
-.vezen-home .category-motion-card .category-tile::after {
-  background: linear-gradient(100deg, #fffffff7 0%, #ffffffed 36%, #ffffffaa 67%, #ffffff28 100%);
-}
-.vezen-home .category-tile-copy strong { font-size: var(--card-title); font-weight: 600; }
-.vezen-home .category-tile-copy > span { color: var(--muted); font-size: clamp(14px, 1.2vw, 16px); line-height: 1.35; }
-.vezen-home .category-symbol {
-  filter: none;
-  opacity: .84;
-}
-.vezen-home .category-tile:is(:hover,:focus-visible) { border-color: var(--brand-silver); }
+.vezen-home .category-tile { font-family: Gilroy, Arial, sans-serif; }
 .vezen-home .manufacturing { margin-top: clamp(16px, 2vw, 26px); background: var(--brand-tint); }
 .vezen-home .manufacturing-layout { background: #fff; }
 .manufacturing-steps .faq-item summary { font-size: var(--card-title); }
@@ -322,7 +311,6 @@ body.vezen-home > header:not(.has-scrolled) {
 .home-article-copy .button { margin-top: auto; }
 @media (max-width: 650px) {
   .home-article-grid { grid-template-columns: minmax(0, 1fr); }
-  .vezen-home .category-tile-copy strong { font-size: clamp(17px, 4.2vw, 23px); }
 }
 
 .vezen-home .home-faq {
