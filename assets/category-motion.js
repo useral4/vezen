@@ -3,11 +3,16 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const entries = new Map();
   const visibleThreshold = .55;
+  const fadeDuration = 180;
   let desktopActive = null;
   let autoplayBlocked = false;
 
   function stop(entry) {
     if (!entry?.playback) return;
+    if (entry.card.dataset.motion === 'playing') entry.revealAfter = performance.now() + fadeDuration;
+    if (entry.frameRequest !== undefined) entry.video.cancelVideoFrameCallback(entry.frameRequest);
+    clearTimeout(entry.startTimer);
+    entry.frameRequest = undefined;
     entry.playback = null;
     if (desktopActive === entry) desktopActive = null;
     entry.video.pause();
@@ -19,6 +24,15 @@
     for (const entry of entries.values()) {
       if (entry.visible && !entry.finished && !entry.failed) play(entry, true);
     }
+  }
+
+  function showDesktopFrame(entry) {
+    const { card, video, playback } = entry;
+    if (!playback?.start || playback.automatic || video.seeking || video.readyState < 2 ||
+        card.dataset.motion === 'playing') return;
+    card.dataset.motion = 'playing';
+    // Keep frame zero still while it fades in over the matching poster.
+    entry.startTimer = setTimeout(playback.start, fadeDuration);
   }
 
   function play(entry, automatic = false) {
@@ -40,23 +54,36 @@
     video.loop = !automatic;
 
     function loadAndPlay(url) {
-      if (video.getAttribute('src') !== url) video.src = url;
-      else if (!automatic && video.readyState > 0) video.currentTime = 0;
-      video.play().catch(error => {
+      playback.start = () => video.play().catch(onFailure);
+      function onFailure(error) {
         if (entry.playback !== playback) return;
-        if (url === hd && (error.name === 'NotSupportedError' || video.error)) {
+        if (url === hd && (error?.name === 'NotSupportedError' || video.error)) {
           entry.hdFailed = true;
+          card.dataset.motion = 'loading';
+          clearTimeout(entry.startTimer);
           loadAndPlay(compact);
           return;
         }
         if (automatic) {
-          if (error.name === 'NotAllowedError') autoplayBlocked = true;
+          if (error?.name === 'NotAllowedError') autoplayBlocked = true;
           else entry.failed = true;
         }
         stop(entry);
-      });
+      }
+      playback.onFailure = onFailure;
+      if (video.getAttribute('src') !== url) {
+        video.preload = 'auto';
+        video.src = url;
+      } else if (!automatic && video.currentTime) {
+        video.currentTime = 0;
+      }
+      if (automatic) playback.start();
+      else showDesktopFrame(entry);
     }
-    loadAndPlay(automatic ? mobile : useHd ? hd : compact);
+    const source = automatic ? mobile : useHd ? hd : compact;
+    const delay = Math.max(0, (entry.revealAfter ?? 0) - performance.now());
+    if (delay) entry.startTimer = setTimeout(() => loadAndPlay(source), delay);
+    else loadAndPlay(source);
   }
 
   function refreshMode() {
@@ -94,16 +121,31 @@
       if (desktopActive === entry && !card.matches(':hover')) stop(entry);
     });
 
+    for (const event of ['loadeddata', 'canplay', 'seeked']) {
+      video.addEventListener(event, () => showDesktopFrame(entry));
+    }
+    video.addEventListener('error', () => entry.playback?.onFailure?.(video.error));
     video.addEventListener('playing', () => {
-      if (entry.playback) card.dataset.motion = 'playing';
-      else video.pause();
+      const playback = entry.playback;
+      if (!playback) {
+        video.pause();
+        return;
+      }
+      if (video.paused || card.dataset.motion === 'playing' || entry.frameRequest !== undefined) return;
+      const reveal = () => {
+        entry.frameRequest = undefined;
+        if (entry.playback === playback) card.dataset.motion = 'playing';
+      };
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        entry.frameRequest = video.requestVideoFrameCallback(reveal);
+      } else {
+        requestAnimationFrame(reveal);
+      }
     });
     video.addEventListener('ended', () => {
       if (!entry.playback?.automatic) return;
       entry.finished = true;
       stop(entry);
-      video.removeAttribute('src');
-      video.load();
     });
     observer?.observe(card);
   }
