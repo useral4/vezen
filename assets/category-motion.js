@@ -1,153 +1,110 @@
 (() => {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  const entries = new Map();
-  const visibleThreshold = .55;
-  const revealDuration = 150;
-  let desktopActive = null;
-  let autoplayBlocked = false;
+  const fadeDuration = 150;
+  let active = null;
+
+  function prepare(entry) {
+    const { card, video } = entry;
+    if (active !== entry || entry.startTimer || entry.resetTimer ||
+        card.hasAttribute('data-motion') || video.seeking || video.readyState < 2) return;
+
+    card.dataset.motion = 'ready';
+    // Let the first decoded frame replace the poster before time starts advancing.
+    entry.startTimer = setTimeout(() => {
+      entry.startTimer = undefined;
+      if (active !== entry) return;
+      const request = {};
+      entry.playRequest = request;
+      video.play().catch(() => {
+        if (entry.playRequest === request) stop(entry);
+      });
+    }, fadeDuration);
+  }
 
   function stop(entry) {
     if (!entry) return;
-    clearTimeout(entry.hoverTimer);
-    clearTimeout(entry.revealTimer);
-    entry.hoverTimer = undefined;
-    entry.revealTimer = undefined;
-    entry.playback = null;
-    if (desktopActive === entry) desktopActive = null;
-    entry.video.pause();
-  }
+    clearTimeout(entry.intentTimer);
+    clearTimeout(entry.startTimer);
+    entry.intentTimer = undefined;
+    entry.startTimer = undefined;
+    entry.playRequest = undefined;
+    if (active !== entry) return;
 
-  function startPlayback(entry) {
-    const playback = entry.playback;
-    if (!playback || !entry.video.paused) return;
-    entry.video.play().catch(error => {
-      if (entry.playback !== playback) return;
-      if (playback.automatic) {
-        if (error.name === 'NotAllowedError') autoplayBlocked = true;
-        else entry.failed = true;
-      }
-      stop(entry);
-    });
-  }
-
-  function startWhenFirstFrameIsReady(entry) {
-    if (!entry.playback || entry.playback.automatic || entry.video.readyState < 2) return;
-    if (entry.card.dataset.motion === 'ready') {
-      if (!entry.revealTimer) startPlayback(entry);
-      return;
-    }
-
-    entry.card.dataset.motion = 'ready';
-    // Reveal the decoded frame at time zero before advancing the video.
-    entry.revealTimer = setTimeout(() => {
-      entry.revealTimer = undefined;
-      startPlayback(entry);
-    }, revealDuration);
-  }
-
-  function playVisible() {
-    if (finePointer.matches || reducedMotion.matches || document.hidden || autoplayBlocked) return;
-    for (const entry of entries.values()) {
-      if (entry.visible && !entry.finished && !entry.failed) play(entry, true);
-    }
-  }
-
-  function play(entry, automatic = false) {
-    if (reducedMotion.matches || document.hidden || entry.playback) return;
-    if (!automatic) {
-      stop(desktopActive);
-      desktopActive = entry;
-    }
-    entry.playback = { automatic };
+    active = null;
     const { card, video } = entry;
-    const source = automatic ? video.dataset.videoMobile : video.dataset.video;
-    video.muted = true;
-    video.loop = !automatic;
-    if (video.getAttribute('src') !== source) {
-      delete card.dataset.motion;
-      video.preload = 'auto';
-      video.src = source;
-    }
-    if (automatic) startPlayback(entry);
-    else startWhenFirstFrameIsReady(entry);
+    video.pause();
+    delete card.dataset.motion;
+    if (!video.currentTime || entry.resetTimer) return;
+
+    // Rewind only after the video is hidden, including when the pointer returns quickly.
+    entry.resetTimer = setTimeout(() => {
+      entry.resetTimer = undefined;
+      if (video.currentTime) video.currentTime = 0;
+      else prepare(entry);
+    }, fadeDuration + 25);
   }
 
-  function refreshMode() {
-    for (const entry of entries.values()) stop(entry);
-    playVisible();
+  function play(entry) {
+    if (active === entry || reducedMotion.matches || !finePointer.matches || document.hidden || entry.failed) return;
+    stop(active);
+    active = entry;
+    const { video } = entry;
+    if (!video.hasAttribute('src')) {
+      video.preload = 'auto';
+      video.src = video.dataset.video;
+    }
+    prepare(entry);
   }
 
   const observer = typeof IntersectionObserver === 'function'
     ? new IntersectionObserver(changes => {
       for (const change of changes) {
-        const entry = entries.get(change.target);
-        entry.visible = change.isIntersecting && change.intersectionRatio >= visibleThreshold;
-        if (!change.isIntersecting && (!finePointer.matches || !entry.card.matches(':hover'))) stop(entry);
+        if (active?.card === change.target && !change.isIntersecting) stop(active);
       }
-      playVisible();
-    }, { threshold: [0, visibleThreshold], rootMargin: '-64px 0px 0px' })
+    }, { rootMargin: '-64px 0px 0px' })
     : null;
 
   for (const card of document.querySelectorAll('[data-category-motion]')) {
     const link = card.querySelector('.category-tile');
     const video = card.querySelector('video');
-    const entry = { card, video, visible: false, finished: false };
-    entries.set(card, entry);
+    video.loop = true;
+    const entry = { card, video };
 
     function onPointerInterest(event) {
-      if (!finePointer.matches || event.pointerType !== 'mouse' || entry.playback || entry.hoverTimer) return;
-      if (card.dataset.motion === 'ready') {
-        play(entry);
-        return;
-      }
-      entry.hoverTimer = setTimeout(() => {
-        entry.hoverTimer = undefined;
+      if (!finePointer.matches || reducedMotion.matches || event.pointerType !== 'mouse' ||
+          active === entry || entry.intentTimer || entry.failed) return;
+      entry.intentTimer = setTimeout(() => {
+        entry.intentTimer = undefined;
         if (card.matches(':hover')) play(entry);
-      }, 75);
+      }, 65);
     }
 
     card.addEventListener('pointerenter', onPointerInterest);
     card.addEventListener('pointermove', onPointerInterest);
     card.addEventListener('pointerleave', event => {
-      if (event.pointerType !== 'mouse') return;
-      clearTimeout(entry.hoverTimer);
-      entry.hoverTimer = undefined;
-      if (desktopActive === entry && !link.matches(':focus-visible')) stop(entry);
+      if (event.pointerType === 'mouse') stop(entry);
     });
     link.addEventListener('focus', () => {
-      if (finePointer.matches && link.matches(':focus-visible')) play(entry);
+      if (link.matches(':focus-visible')) play(entry);
     });
     link.addEventListener('blur', () => {
-      if (desktopActive === entry && !card.matches(':hover')) stop(entry);
+      if (!card.matches(':hover')) stop(entry);
     });
 
-    video.addEventListener('loadeddata', () => startWhenFirstFrameIsReady(entry));
-    video.addEventListener('canplay', () => startWhenFirstFrameIsReady(entry));
-    video.addEventListener('playing', () => {
-      if (entry.playback) card.dataset.motion = 'ready';
-      else video.pause();
-    });
+    for (const event of ['loadeddata', 'canplay', 'seeked']) {
+      video.addEventListener(event, () => prepare(entry));
+    }
     video.addEventListener('error', () => {
-      if (entry.playback?.automatic) entry.failed = true;
-      delete card.dataset.motion;
-      stop(entry);
-    });
-    video.addEventListener('ended', () => {
-      if (!entry.playback?.automatic) return;
-      entry.finished = true;
+      entry.failed = true;
       stop(entry);
     });
     observer?.observe(card);
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      for (const entry of entries.values()) stop(entry);
-    } else {
-      playVisible();
-    }
+    if (document.hidden) stop(active);
   });
-  reducedMotion.addEventListener('change', refreshMode);
-  finePointer.addEventListener('change', refreshMode);
+  reducedMotion.addEventListener('change', () => stop(active));
+  finePointer.addEventListener('change', () => stop(active));
 })();
