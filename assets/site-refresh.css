@@ -626,6 +626,9 @@ dialog#inquiry { background: #fff; border-radius: var(--panel-radius); }
 .catalog-shell .product-results h2 a:hover { text-decoration: underline; }
 .product-row strong { font-size: var(--card-title); }
 .product-row .tileimage { background: var(--brand-tint); }
+.product-row .tileimage .catalog-row-glyph { width: 43%; height: 43%; margin: auto; opacity: .8; }
+.product-row .tileimage:has(.catalog-row-glyph) { display: grid; place-items: center; }
+.product-page .productHero-text { grid-template-columns: minmax(0,1fr); }
 .product-page .productHero img { background: var(--brand-tint); border-radius: var(--panel-radius); }
 .product-page .datasheet-nav { border-color: var(--line); gap: 8px; }
 .product-page .datasheet-nav a {

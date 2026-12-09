@@ -284,8 +284,10 @@ if (catalog && productPage) {
     const template = document.createElement('template');
     template.innerHTML = category.rows;
     const currentProduct = location.pathname.split('/').pop();
-    const products = [...template.content.querySelectorAll('.product-row > a')]
-      .filter(link => link.getAttribute('href') !== currentProduct);
+    const links = [...template.content.querySelectorAll('.product-row > a')];
+    const currentGroup = links.find(link => link.getAttribute('href') === currentProduct)?.closest('ul');
+    const products = links.filter(link => link.getAttribute('href') !== currentProduct &&
+      (!currentGroup || link.closest('ul') === currentGroup)).slice(0, 6);
     const section = document.createElement('section');
     section.className = 'related-products';
     section.setAttribute('aria-labelledby', 'related-products-title');

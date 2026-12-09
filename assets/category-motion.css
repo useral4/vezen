@@ -17,11 +17,12 @@
   --glass: url("category-motion/acids.jpg?v=maskfix");
   --mobile-glass: url("category-motion/acids-mobile.jpg?v=maskfix");
 }
-[data-category-motion="amines"] {
+[data-category-motion="amines"],
+[data-category-motion="glycols"] {
   --glass: url("category-motion/amines.jpg?v=maskfix");
   --mobile-glass: url("category-motion/amines-mobile.jpg?v=maskfix");
 }
-[data-category-motion="pvc"] {
+[data-category-motion="surfactants"] {
   --glass: url("category-motion/pvc.jpg?v=maskfix");
   --mobile-glass: url("category-motion/pvc-mobile.jpg?v=maskfix");
 }
@@ -33,7 +34,8 @@
   --glass: url("category-motion/peroxides.jpg?v=maskfix");
   --mobile-glass: url("category-motion/peroxides-mobile.jpg?v=maskfix");
 }
-[data-category-motion="packaging"] {
+[data-category-motion="packaging"],
+[data-category-motion="polyethylene"] {
   --glass: url("category-motion/packaging.jpg?v=maskfix");
   --mobile-glass: url("category-motion/packaging-mobile.jpg?v=maskfix");
 }
