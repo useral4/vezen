@@ -553,6 +553,26 @@ body > header.has-scrolled { box-shadow: 0 1px 0 var(--line), 0 7px 22px #24262d
   color: #fff;
 }
 .contacts-title + .contact { margin-top: 0; }
+.contacts-map {
+  padding-block: clamp(24px, 4vw, 48px) 0;
+}
+.contacts-map-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+}
+.contacts-map-heading h2 { font-size: var(--section-title); line-height: 1.13; }
+.contacts-map iframe {
+  display: block;
+  width: 100%;
+  height: clamp(265px, 33vw, 410px);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--brand-tint);
+}
 .contact h2 { margin-bottom: 11px; }
 .contact p.contact-description { max-width: 40ch; margin: 0 0 21px; color: #f0f7ef; }
 .contact address { display: grid; gap: 5px; font-style: normal; }

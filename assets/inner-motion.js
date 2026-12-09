@@ -31,8 +31,7 @@
     }
 
     const triggered = entry.mode === 'loop' || entry.mode === 'once' || entry.engaged;
-    const active = triggered && entry.visible && !reduced.matches && !document.hidden &&
-      !entry.finished && !entry.suppressed;
+    const active = triggered && entry.visible && !reduced.matches && !document.hidden && !entry.finished;
     if (!active) {
       entry.request = undefined;
       entry.video.pause();
@@ -112,27 +111,19 @@
       entry.failed = true;
       delete tile.dataset.clipPlaying;
     });
-    if (mode === 'focus' || mode === 'hover') {
-      const host = tile.closest(mode === 'focus' ? '[data-motion-scope]' : '.journal-card');
+    if (mode === 'hover') {
+      const host = tile.closest('.journal-card');
       if (!host) continue;
-      const ambient = entries.get(host.querySelector('.catalog-atmosphere'));
       const update = () => {
         const focus = document.activeElement;
-        entry.engaged = mode === 'focus'
-          ? host.contains(focus) && focus.matches('input:not([type="checkbox"],[type="hidden"]),textarea')
-          : (mouse.matches && host.matches(':hover')) || (host.contains(focus) && focus.matches(':focus-visible'));
-        if (ambient) {
-          ambient.suppressed = entry.engaged;
-          sync(ambient);
-        }
+        entry.engaged = (mouse.matches && host.matches(':hover')) ||
+          (host.contains(focus) && focus.matches(':focus-visible'));
         sync(entry);
       };
       host.addEventListener('focusin', update);
       host.addEventListener('focusout', () => queueMicrotask(update));
-      if (mode === 'hover') {
-        host.addEventListener('pointerenter', update);
-        host.addEventListener('pointerleave', update);
-      }
+      host.addEventListener('pointerenter', update);
+      host.addEventListener('pointerleave', update);
     }
     if (!observer) sync(entry);
   }
