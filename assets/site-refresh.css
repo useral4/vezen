@@ -794,3 +794,28 @@ dialog#inquiry { background: #fff; border-radius: var(--panel-radius); }
 @media (prefers-reduced-motion: reduce) {
   .nav-catalog-panel, .nav-catalog-toggle svg { transition: none; }
 }
+
+.editorial-table { overflow-x: auto; }
+.editorial-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.editorial-table :is(th, td) {
+  padding: 9px;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.editorial-table thead { background: var(--brand-tint); }
+.editorial-example {
+  margin: 14px 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--brand-tint);
+}
+.editorial-example p { margin-block: 0 8px; }
+.editorial-example p:last-child { margin-bottom: 0; }
+.editorial-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.contact .formbox > p { margin: 0 0 14px; font-size: 15px; }

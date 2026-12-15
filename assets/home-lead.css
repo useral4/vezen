@@ -201,7 +201,9 @@ body.vezen-home > header:not(.has-scrolled) {
   font-size: var(--section-title);
   line-height: 1.13;
 }
-.company-overview .section-heading > p { align-self: start; max-width: 55ch; margin: 0; }
+.company-overview-copy { align-self: start; max-width: 55ch; }
+.company-overview-copy p { margin: 0; }
+.company-overview-copy p + p { margin-top: 10px; }
 .company-overview .section-heading .button { margin-top: 14px; }
 .vezen-home .home-facts { gap: 10px; grid-template-columns: repeat(3,minmax(0,1fr)); }
 .vezen-home .home-facts > div {
@@ -268,6 +270,7 @@ body.vezen-home > header:not(.has-scrolled) {
   grid-auto-rows: 1fr;
   gap: clamp(12px, 1.55vw, 22px);
 }
+.home-journal-intro { max-width: 65ch; margin: 0 0 20px; }
 .home-article {
   display: flex;
   flex-direction: column;
