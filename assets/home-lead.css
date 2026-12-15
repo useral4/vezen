@@ -197,7 +197,10 @@ body.vezen-home > header:not(.has-scrolled) {
 .manufacturing-steps .faq-item .faq-toggle { color: var(--brand-deep); background: #fff; }
 .manufacturing-steps .faq-item[open]:not(.closing) .faq-toggle { color: #fff; background: var(--brand-deep); }
 
-.vezen-home :is(.section-heading,.journal-masthead) h2 { font-size: var(--section-title); }
+.vezen-home :is(.section-heading, .journal-masthead, .faq-masthead) h2 {
+  font-size: var(--section-title);
+  line-height: 1.13;
+}
 .company-overview .section-heading > p { align-self: start; max-width: 55ch; margin: 0; }
 .company-overview .section-heading .button { margin-top: 14px; }
 .vezen-home .home-facts { gap: 10px; grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -295,7 +298,7 @@ body.vezen-home > header:not(.has-scrolled) {
 }
 .home-article-topic { color: var(--muted); font-size: 14px; }
 .home-article-copy h3 {
-  font-size: clamp(19px, 1.7vw, 25px);
+  font-size: var(--card-title);
   line-height: 1.2;
   margin-block: 5px 9px;
 }
@@ -330,10 +333,6 @@ body.vezen-home > header:not(.has-scrolled) {
   justify-content: space-between;
   gap: 14px 24px;
   margin-bottom: clamp(17px, 2.5vw, 34px);
-}
-.faq-masthead h2 {
-  font-size: clamp(35px, 4vw, 56px);
-  letter-spacing: -.047em;
 }
 .faq-masthead .button {
   flex-shrink: 0;
@@ -435,7 +434,6 @@ body.vezen-home > header:not(.has-scrolled) {
   .faq-topics { display: flex; flex-wrap: wrap; gap: 5px; }
   .faq-topics button { min-height: 42px; padding: 8px 10px; font-size: 13px; }
   .faq-masthead { align-items: start; flex-wrap: wrap; }
-  .faq-masthead h2 { font-size: clamp(28px, 8.5vw, 42px); }
   .faq-masthead .button { padding-inline: 13px; font-size: 14px; }
   .vezen-home .home-faq .faq-answer p { font-size: 15px; }
 }

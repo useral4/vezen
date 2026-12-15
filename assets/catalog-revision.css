@@ -31,7 +31,7 @@
 }
 
 /* Compact magazine with a selectable reading feature. */
-.vezen-home .home-journal { padding-top: 9px; padding-bottom: clamp(36px, 4.2vw, 57px); }
+.vezen-home .home-journal { padding-top: clamp(36px, 4.5vw, 68px); padding-bottom: clamp(36px, 4.2vw, 57px); }
 .vezen-home .manufacturing { padding-bottom: clamp(34px, 4.2vw, 66px); }
 .journal-masthead { margin-bottom: 17px; align-items: center; }
 .journal-masthead h2 { font-size: clamp(34px, 3.8vw, 59px); }
