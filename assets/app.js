@@ -205,7 +205,17 @@ if (catalog && catalogPage) {
       categorySelect.value = key;
       crumb.hidden = key === 'all';
       crumb.querySelector('[data-crumb-label]').textContent = entry.heading;
-      document.title = entry.heading+' | Везен';
+      const seo = window.catalogSEO?.[key];
+      document.title = seo?.title || entry.heading+' | Везен';
+      if (seo) {
+        description.textContent = seo.description;
+        document.querySelector('link[rel="canonical"]').href = seo.url;
+        document.querySelector('meta[name="description"]').content = seo.description;
+        for (const prop of ['title','description','url']) {
+          document.querySelector('meta[property="og:'+prop+'"]').content = seo[prop];
+        }
+        document.querySelector('script[type="application/ld+json"]').textContent = JSON.stringify(seo.graph);
+      }
       categoryLinks.forEach(link => {
         if (link.dataset.category === key) link.setAttribute('aria-current','page');
         else link.removeAttribute('aria-current');
