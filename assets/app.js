@@ -240,6 +240,13 @@ if (catalog && catalogPage) {
     }
   }
 
+  let lastCatalogUrl = location.href;
+  function trackCatalogPage() {
+    if (location.href === lastCatalogUrl) return;
+    window.ym?.(115212139, 'hit', location.href, {title: document.title, referer: lastCatalogUrl});
+    lastCatalogUrl = location.href;
+  }
+
   function categoryAtAddress() {
     if (location.protocol === 'file:') {
       return location.hash.slice(1) || initial;
@@ -270,6 +277,7 @@ if (catalog && catalogPage) {
       }
     }
     showCategory(key, { revealStart: true });
+    trackCatalogPage();
     if (focusHeading) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
@@ -279,6 +287,7 @@ if (catalog && catalogPage) {
   function restoreCatalogFromAddress(event) {
     const query = new URLSearchParams(location.search).get('q') ?? (event ? '' : field.value);
     showCategory(categoryAtAddress(), { query });
+    trackCatalogPage();
     const previousScroll = event?.state?.catalogScrollY;
     if (!Number.isFinite(previousScroll)) return;
     const address = location.href;
